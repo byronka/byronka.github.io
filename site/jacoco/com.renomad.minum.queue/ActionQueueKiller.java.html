@@ -2,7 +2,6 @@
 
 import com.renomad.minum.state.Context;
 import com.renomad.minum.logging.ILogger;
-import com.renomad.minum.utils.TimeUtils;
 
 /**
  * This class exists to properly kill off multiple action queues
@@ -18,29 +17,29 @@ public final class ActionQueueKiller {
      */
     private boolean hadToInterrupt;
 
-<span class="fc" id="L21">    public ActionQueueKiller(Context context) {</span>
-<span class="fc" id="L22">        this.context = context;</span>
-<span class="fc" id="L23">        this.logger = context.getLogger();</span>
-<span class="fc" id="L24">        hadToInterrupt = false;</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L20">    public ActionQueueKiller(Context context) {</span>
+<span class="fc" id="L21">        this.context = context;</span>
+<span class="fc" id="L22">        this.logger = context.getLogger();</span>
+<span class="fc" id="L23">        hadToInterrupt = false;</span>
+<span class="fc" id="L24">    }</span>
 
     /**
      * Systematically stops and kills all the action queues that have been
      * instantiated in this call tree.
      */
     public void killAllQueues() {
-<span class="fc" id="L32">        logger.logDebug(() -&gt; TimeUtils.getTimestampIsoInstant() + &quot; Killing all queue threads. &quot;);</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (AbstractActionQueue aq = context.getActionQueueState().pollFromQueue(); aq != null ; aq = context.getActionQueueState().pollFromQueue()) {</span>
-<span class="fc" id="L34">            AbstractActionQueue finalAq = aq;</span>
-<span class="fc" id="L35">            finalAq.stop();</span>
-<span class="fc" id="L36">            logger.logDebug(() -&gt; TimeUtils.getTimestampIsoInstant() + &quot; killing &quot; + ((ActionQueue)finalAq).getQueueThread());</span>
-<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (((ActionQueue)finalAq).getQueueThread() != null) {</span>
-<span class="fc" id="L38">                hadToInterrupt = true;</span>
-<span class="fc" id="L39">                System.out.println(&quot;had to interrupt &quot; + finalAq);</span>
-<span class="fc" id="L40">                ((ActionQueue)finalAq).getQueueThread().interrupt();</span>
+<span class="fc" id="L31">        logger.logDebug(() -&gt; &quot;Killing all queue threads.&quot;);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        for (AbstractActionQueue aq = context.getActionQueueState().pollFromQueue(); aq != null ; aq = context.getActionQueueState().pollFromQueue()) {</span>
+<span class="fc" id="L33">            AbstractActionQueue finalAq = aq;</span>
+<span class="fc" id="L34">            finalAq.stop();</span>
+<span class="fc" id="L35">            logger.logDebug(() -&gt; &quot;killing &quot; + ((ActionQueue)finalAq).getQueueThread());</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">            if (((ActionQueue)finalAq).getQueueThread() != null) {</span>
+<span class="fc" id="L37">                hadToInterrupt = true;</span>
+<span class="fc" id="L38">                System.out.println(&quot;had to interrupt &quot; + finalAq);</span>
+<span class="fc" id="L39">                ((ActionQueue)finalAq).getQueueThread().interrupt();</span>
             }
         }
-<span class="fc" id="L43">    }</span>
+<span class="fc" id="L42">    }</span>
 
     /**
      * A helpful indicator of whether this object was interrupted while
@@ -49,7 +48,7 @@ public final class ActionQueueKiller {
      *         action queues
      */
     public boolean hadToInterrupt() {
-<span class="fc" id="L52">        return hadToInterrupt;</span>
+<span class="fc" id="L51">        return hadToInterrupt;</span>
     }
 
 }

@@ -149,15 +149,16 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
 <span class="fc" id="L149">        super(dbDirectory, context, instance, fileUtils);</span>
 
         try {
-<span class="fc" id="L152">            this.databaseConsolidator = new DatabaseConsolidator(dbDirectory, context, fileUtils);</span>
-<span class="fc" id="L153">            this.databaseAppender = new DatabaseAppender(dbDirectory, context, fileUtils);</span>
-<span class="fc" id="L154">        } catch (IOException ex) {</span>
-<span class="fc" id="L155">            throw new DbException(&quot;Error in DbEngine2 constructor&quot;, ex);</span>
-<span class="fc" id="L156">        }</span>
-<span class="fc" id="L157">        this.loadDataLock = new ReentrantLock();</span>
-<span class="fc" id="L158">        this.consolidateLock = new ReentrantLock();</span>
-<span class="fc" id="L159">        this.maxLinesPerAppendFile = context.getConstants().maxAppendCount;</span>
-<span class="fc" id="L160">    }</span>
+<span class="fc" id="L152">            logger.logDebug(() -&gt; &quot;Initializing a DbEngine2 database for type &quot;+instance.getClass().getSimpleName()+&quot; in directory: &quot; + normalizeDirectoryPath(dbDirectory));</span>
+<span class="fc" id="L153">            this.databaseConsolidator = new DatabaseConsolidator(dbDirectory, context, fileUtils);</span>
+<span class="fc" id="L154">            this.databaseAppender = new DatabaseAppender(dbDirectory, context, fileUtils);</span>
+<span class="fc" id="L155">        } catch (IOException ex) {</span>
+<span class="fc" id="L156">            throw new DbException(&quot;Error in DbEngine2 constructor&quot;, ex);</span>
+<span class="fc" id="L157">        }</span>
+<span class="fc" id="L158">        this.loadDataLock = new ReentrantLock();</span>
+<span class="fc" id="L159">        this.consolidateLock = new ReentrantLock();</span>
+<span class="fc" id="L160">        this.maxLinesPerAppendFile = context.getConstants().maxAppendCount;</span>
+<span class="fc" id="L161">    }</span>
 
     /**
      * Write data to the database.  Use an index of 0 to store new data, and a positive
@@ -190,58 +191,58 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      */
     @Override
     public T write(T newData) {
-<span class="fc" id="L193">        basicDataChecks(newData);</span>
+<span class="fc" id="L194">        basicDataChecks(newData);</span>
 
         // load data if needed
-<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
 
         boolean hasBeenBLocked;
         long startWaitingTime;
-<span class="fc" id="L200">        long threadId = Thread.currentThread().threadId();</span>
-<span class="fc bfc" id="L201" title="All 2 branches covered.">        if (!dbLock.tryLock()) {</span>
-<span class="fc" id="L202">            Thread lockOwner = dbLock.getLockOwner();</span>
-<span class="fc" id="L203">            logger.logTrace(() -&gt; &quot;Thread %d encountered a lock held by Thread %s during write()&quot;.formatted(threadId, getLockOwnerIdString(lockOwner)));</span>
-<span class="fc" id="L204">            hasBeenBLocked = true;</span>
-<span class="fc" id="L205">            startWaitingTime = System.currentTimeMillis();</span>
-<span class="fc" id="L206">            dbLock.lock();</span>
-<span class="fc" id="L207">        } else {</span>
-<span class="fc" id="L208">            hasBeenBLocked = false;</span>
-<span class="fc" id="L209">            startWaitingTime = 0;</span>
-<span class="fc" id="L210">            logger.logTrace(() -&gt; &quot;Thread %d has acquired the dbLock lock for DbEngine2.write()&quot;.formatted(threadId));</span>
+<span class="fc" id="L201">        long threadId = Thread.currentThread().threadId();</span>
+<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (!dbLock.tryLock()) {</span>
+<span class="fc" id="L203">            Thread lockOwner = dbLock.getLockOwner();</span>
+<span class="fc" id="L204">            logger.logTrace(() -&gt; &quot;Thread %d encountered a lock held by Thread %s during write()&quot;.formatted(threadId, getLockOwnerIdString(lockOwner)));</span>
+<span class="fc" id="L205">            hasBeenBLocked = true;</span>
+<span class="fc" id="L206">            startWaitingTime = System.currentTimeMillis();</span>
+<span class="fc" id="L207">            dbLock.lock();</span>
+<span class="fc" id="L208">        } else {</span>
+<span class="fc" id="L209">            hasBeenBLocked = false;</span>
+<span class="fc" id="L210">            startWaitingTime = 0;</span>
+<span class="fc" id="L211">            logger.logTrace(() -&gt; &quot;Thread %d has acquired the dbLock lock for DbEngine2.write()&quot;.formatted(threadId));</span>
         }
 
-<span class="fc bfc" id="L213" title="All 2 branches covered.">        if (hasBeenBLocked) {</span>
-<span class="fc" id="L214">            long waitTimeMillis = System.currentTimeMillis() - startWaitingTime;</span>
-<span class="fc" id="L215">            logger.logTrace(() -&gt; &quot;Thread %d successfully acquired the lock after waiting %d milliseconds&quot;.formatted(threadId, waitTimeMillis));</span>
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (hasBeenBLocked) {</span>
+<span class="fc" id="L215">            long waitTimeMillis = System.currentTimeMillis() - startWaitingTime;</span>
+<span class="fc" id="L216">            logger.logTrace(() -&gt; &quot;Thread %d successfully acquired the lock after waiting %d milliseconds&quot;.formatted(threadId, waitTimeMillis));</span>
         }
-<span class="fc" id="L217">        long startProcessingTime = System.currentTimeMillis();</span>
+<span class="fc" id="L218">        long startProcessingTime = System.currentTimeMillis();</span>
         try {
-<span class="fc" id="L219">            boolean newElementCreated = processDataIndex(newData);</span>
-<span class="fc" id="L220">            writeToDisk(newData);</span>
-<span class="fc" id="L221">            writeToMemory(newData, newElementCreated);</span>
-<span class="fc" id="L222">        } catch (Exception ex) {</span>
-<span class="fc" id="L223">           throw new DbException(&quot;failed to write data &quot; + newData, ex);</span>
+<span class="fc" id="L220">            boolean newElementCreated = processDataIndex(newData);</span>
+<span class="fc" id="L221">            writeToDisk(newData);</span>
+<span class="fc" id="L222">            writeToMemory(newData, newElementCreated);</span>
+<span class="fc" id="L223">        } catch (Exception ex) {</span>
+<span class="fc" id="L224">           throw new DbException(&quot;failed to write data &quot; + newData, ex);</span>
         } finally {
-<span class="fc" id="L225">            long processingTime = System.currentTimeMillis() - startProcessingTime;</span>
-<span class="fc" id="L226">            logger.logTrace(() -&gt; &quot;Thread %d releasing lock for writing.  Time taken in millis: %d&quot;.formatted(Thread.currentThread().threadId(), processingTime));</span>
-<span class="fc" id="L227">            dbLock.unlock();</span>
+<span class="fc" id="L226">            long processingTime = System.currentTimeMillis() - startProcessingTime;</span>
+<span class="fc" id="L227">            logger.logTrace(() -&gt; &quot;Thread %d releasing lock for writing.  Time taken in millis: %d&quot;.formatted(Thread.currentThread().threadId(), processingTime));</span>
+<span class="fc" id="L228">            dbLock.unlock();</span>
         }
 
         // returning the data at this point is the most convenient
         // way users will have access to the new index of the data.
-<span class="fc" id="L232">        return newData;</span>
+<span class="fc" id="L233">        return newData;</span>
     }
 
     private void writeToDisk(T newData) throws IOException {
-<span class="fc" id="L236">        logger.logTrace(() -&gt; String.format(&quot;Thread %d is writing data to disk: %s&quot;, Thread.currentThread().threadId(), newData));</span>
-<span class="fc" id="L237">        String serializedData = newData.serialize();</span>
-<span class="fc bfc" id="L238" title="All 4 branches covered.">        mustBeFalse(serializedData == null || serializedData.isBlank(),</span>
+<span class="fc" id="L237">        logger.logTrace(() -&gt; String.format(&quot;Thread %d is writing data to disk: %s&quot;, Thread.currentThread().threadId(), newData));</span>
+<span class="fc" id="L238">        String serializedData = newData.serialize();</span>
+<span class="fc bfc" id="L239" title="All 4 branches covered.">        mustBeFalse(serializedData == null || serializedData.isBlank(),</span>
                 &quot;the serialized form of data must not be blank. &quot; +
                         &quot;Is the serialization code written properly? Our datatype: &quot; + emptyInstance);
-<span class="fc" id="L241">        databaseAppender.appendToDatabase(DatabaseChangeAction.UPDATE, serializedData);</span>
-<span class="fc" id="L242">        appendCount.incrementAndGet();</span>
-<span class="fc" id="L243">        consolidateIfNecessary();</span>
-<span class="fc" id="L244">    }</span>
+<span class="fc" id="L242">        databaseAppender.appendToDatabase(DatabaseChangeAction.UPDATE, serializedData);</span>
+<span class="fc" id="L243">        appendCount.incrementAndGet();</span>
+<span class="fc" id="L244">        consolidateIfNecessary();</span>
+<span class="fc" id="L245">    }</span>
 
     /**
      * If the append count is large enough, we will call the
@@ -249,16 +250,16 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      * reset the append count to 0.
      */
     boolean consolidateIfNecessary() {
-<span class="fc bfc" id="L252" title="All 4 branches covered.">        if (appendCount.get() &gt; maxLinesPerAppendFile &amp;&amp; !consolidationIsRunning) {</span>
-<span class="fc" id="L253">            consolidateLock.lock(); // block threads here if multiple are trying to get in - only one gets in at a time</span>
+<span class="fc bfc" id="L253" title="All 4 branches covered.">        if (appendCount.get() &gt; maxLinesPerAppendFile &amp;&amp; !consolidationIsRunning) {</span>
+<span class="fc" id="L254">            consolidateLock.lock(); // block threads here if multiple are trying to get in - only one gets in at a time</span>
             try {
-<span class="fc" id="L255">                consolidateInnerCode();</span>
+<span class="fc" id="L256">                consolidateInnerCode();</span>
             } finally {
-<span class="fc" id="L257">                consolidateLock.unlock();</span>
+<span class="fc" id="L258">                consolidateLock.unlock();</span>
             }
-<span class="fc" id="L259">            return true;</span>
+<span class="fc" id="L260">            return true;</span>
         }
-<span class="fc" id="L261">        return false;</span>
+<span class="fc" id="L262">        return false;</span>
     }
 
     /**
@@ -267,20 +268,20 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      * here as its own method for ease of testing.
      */
     void consolidateInnerCode() {
-<span class="fc bfc" id="L270" title="All 4 branches covered.">        if (appendCount.get() &gt; maxLinesPerAppendFile &amp;&amp; !consolidationIsRunning) {</span>
-<span class="fc" id="L271">            context.getExecutorService().submit(() -&gt; {</span>
+<span class="fc bfc" id="L271" title="All 4 branches covered.">        if (appendCount.get() &gt; maxLinesPerAppendFile &amp;&amp; !consolidationIsRunning) {</span>
+<span class="fc" id="L272">            context.getExecutorService().submit(() -&gt; {</span>
                 try {
-<span class="fc" id="L273">                    consolidationIsRunning = true;</span>
-<span class="fc" id="L274">                    databaseConsolidator.consolidate();</span>
-<span class="fc" id="L275">                } catch (Exception e) {</span>
-<span class="fc" id="L276">                    logger.logAsyncError(() -&gt; &quot;Error during consolidation: &quot; + e);</span>
+<span class="fc" id="L274">                    consolidationIsRunning = true;</span>
+<span class="fc" id="L275">                    databaseConsolidator.consolidate();</span>
+<span class="fc" id="L276">                } catch (Exception e) {</span>
+<span class="fc" id="L277">                    logger.logAsyncError(() -&gt; &quot;Error during consolidation: &quot; + e);</span>
                 } finally {
-<span class="fc" id="L278">                    consolidationIsRunning = false;</span>
+<span class="fc" id="L279">                    consolidationIsRunning = false;</span>
                 }
-<span class="fc" id="L280">            });</span>
-<span class="fc" id="L281">            appendCount.set(0);</span>
+<span class="fc" id="L281">            });</span>
+<span class="fc" id="L282">            appendCount.set(0);</span>
         }
-<span class="fc" id="L283">    }</span>
+<span class="fc" id="L284">    }</span>
 
     /**
      * Delete data
@@ -293,142 +294,142 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      */
     @Override
     public void delete(T dataToDelete) {
-<span class="fc" id="L296">        basicDataChecks(dataToDelete);</span>
+<span class="fc" id="L297">        basicDataChecks(dataToDelete);</span>
 
         // load data if needed
-<span class="fc bfc" id="L299" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
 
         boolean hasBeenBLocked;
         long startWaitingTime;
-<span class="fc" id="L303">        long threadId = Thread.currentThread().threadId();</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">        if (!dbLock.tryLock()) {</span>
-<span class="fc" id="L305">            Thread lockOwner = dbLock.getLockOwner();</span>
-<span class="fc" id="L306">            logger.logTrace(() -&gt; &quot;Thread %d encountered a lock held by Thread %s during delete()&quot;.formatted(threadId, getLockOwnerIdString(lockOwner)));</span>
-<span class="fc" id="L307">            hasBeenBLocked = true;</span>
-<span class="fc" id="L308">            startWaitingTime = System.currentTimeMillis();</span>
-<span class="fc" id="L309">            dbLock.lock();</span>
-<span class="fc" id="L310">        } else {</span>
-<span class="fc" id="L311">            hasBeenBLocked = false;</span>
-<span class="fc" id="L312">            startWaitingTime = 0;</span>
-<span class="fc" id="L313">            logger.logTrace(() -&gt; &quot;Thread %d has acquired the dbLock lock for DbEngine2.delete()&quot;.formatted(threadId));</span>
+<span class="fc" id="L304">        long threadId = Thread.currentThread().threadId();</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">        if (!dbLock.tryLock()) {</span>
+<span class="fc" id="L306">            Thread lockOwner = dbLock.getLockOwner();</span>
+<span class="fc" id="L307">            logger.logTrace(() -&gt; &quot;Thread %d encountered a lock held by Thread %s during delete()&quot;.formatted(threadId, getLockOwnerIdString(lockOwner)));</span>
+<span class="fc" id="L308">            hasBeenBLocked = true;</span>
+<span class="fc" id="L309">            startWaitingTime = System.currentTimeMillis();</span>
+<span class="fc" id="L310">            dbLock.lock();</span>
+<span class="fc" id="L311">        } else {</span>
+<span class="fc" id="L312">            hasBeenBLocked = false;</span>
+<span class="fc" id="L313">            startWaitingTime = 0;</span>
+<span class="fc" id="L314">            logger.logTrace(() -&gt; &quot;Thread %d has acquired the dbLock lock for DbEngine2.delete()&quot;.formatted(threadId));</span>
         }
 
-<span class="fc bfc" id="L316" title="All 2 branches covered.">        if (hasBeenBLocked) {</span>
-<span class="fc" id="L317">            long waitTimeMillis = System.currentTimeMillis() - startWaitingTime;</span>
-<span class="fc" id="L318">            logger.logTrace(() -&gt; &quot;Thread %d successfully acquired the lock after waiting %d milliseconds&quot;.formatted(threadId, waitTimeMillis));</span>
+<span class="fc bfc" id="L317" title="All 2 branches covered.">        if (hasBeenBLocked) {</span>
+<span class="fc" id="L318">            long waitTimeMillis = System.currentTimeMillis() - startWaitingTime;</span>
+<span class="fc" id="L319">            logger.logTrace(() -&gt; &quot;Thread %d successfully acquired the lock after waiting %d milliseconds&quot;.formatted(threadId, waitTimeMillis));</span>
         }
-<span class="fc" id="L320">        long startProcessingTime = System.currentTimeMillis();</span>
+<span class="fc" id="L321">        long startProcessingTime = System.currentTimeMillis();</span>
         try {
-<span class="fc" id="L322">            deleteFromDisk(dataToDelete);</span>
-<span class="fc" id="L323">            deleteFromMemory(dataToDelete);</span>
-<span class="fc" id="L324">        } catch (Exception ex) {</span>
-<span class="fc" id="L325">            throw new DbException(&quot;failed to delete data &quot; + dataToDelete, ex);</span>
+<span class="fc" id="L323">            deleteFromDisk(dataToDelete);</span>
+<span class="fc" id="L324">            deleteFromMemory(dataToDelete);</span>
+<span class="fc" id="L325">        } catch (Exception ex) {</span>
+<span class="fc" id="L326">            throw new DbException(&quot;failed to delete data &quot; + dataToDelete, ex);</span>
         } finally {
-<span class="fc" id="L327">            long processingTime = System.currentTimeMillis() - startProcessingTime;</span>
-<span class="fc" id="L328">            logger.logTrace(() -&gt; &quot;Thread %d releasing lock for writing.  Time taken in millis: %d&quot;.formatted(Thread.currentThread().threadId(), processingTime));</span>
-<span class="fc" id="L329">            dbLock.unlock();</span>
+<span class="fc" id="L328">            long processingTime = System.currentTimeMillis() - startProcessingTime;</span>
+<span class="fc" id="L329">            logger.logTrace(() -&gt; &quot;Thread %d releasing lock for writing.  Time taken in millis: %d&quot;.formatted(Thread.currentThread().threadId(), processingTime));</span>
+<span class="fc" id="L330">            dbLock.unlock();</span>
         }
-<span class="fc" id="L331">    }</span>
+<span class="fc" id="L332">    }</span>
 
     private void deleteFromDisk(T dataToDelete) throws IOException {
-<span class="fc" id="L334">        logger.logTrace(() -&gt; String.format(&quot;Thread %d deleting data from disk: %s&quot;, Thread.currentThread().threadId(), dataToDelete));</span>
-<span class="fc" id="L335">        databaseAppender.appendToDatabase(DatabaseChangeAction.DELETE, dataToDelete.serialize());</span>
-<span class="fc" id="L336">        appendCount.incrementAndGet();</span>
-<span class="fc" id="L337">        consolidateIfNecessary();</span>
-<span class="fc" id="L338">    }</span>
+<span class="fc" id="L335">        logger.logTrace(() -&gt; String.format(&quot;Thread %d deleting data from disk: %s&quot;, Thread.currentThread().threadId(), dataToDelete));</span>
+<span class="fc" id="L336">        databaseAppender.appendToDatabase(DatabaseChangeAction.DELETE, dataToDelete.serialize());</span>
+<span class="fc" id="L337">        appendCount.incrementAndGet();</span>
+<span class="fc" id="L338">        consolidateIfNecessary();</span>
+<span class="fc" id="L339">    }</span>
 
     private void loadDataFromDisk() throws IOException {
-<span class="fc" id="L341">        logger.logDebug(() -&gt; &quot;Loading data from disk. Db Engine2. Directory: &quot; + dbDirectory);</span>
+<span class="fc" id="L342">        logger.logDebug(() -&gt; &quot;Loading data from disk for &quot; + this);</span>
 
         // if we find the &quot;index.ddps&quot; file, it means we are looking at an old
         // version of the database.  Update it to the new version, and then afterwards
         // remove the old version files.
-<span class="fc bfc" id="L346" title="All 2 branches covered.">        if (fileUtils.exists(dbDirectory.resolve(&quot;index.ddps&quot;))) {</span>
-<span class="fc" id="L347">            new DbFileConverter(context, dbDirectory, fileUtils).convertClassicFolderStructureToDbEngine2Form();</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">        if (fileUtils.exists(dbDirectory.resolve(&quot;index.ddps&quot;))) {</span>
+<span class="fc" id="L348">            new DbFileConverter(context, dbDirectory, fileUtils).convertClassicFolderStructureToDbEngine2Form();</span>
         }
 
         // if there are any remaining items in the current append-only file, move them
         // to a new file
-<span class="fc" id="L352">        databaseAppender.saveOffCurrentDataToReadyFolder();</span>
-<span class="fc" id="L353">        databaseAppender.flush();</span>
+<span class="fc" id="L353">        databaseAppender.saveOffCurrentDataToReadyFolder();</span>
+<span class="fc" id="L354">        databaseAppender.flush();</span>
 
         // consolidate whatever files still exist in the append logs
-<span class="fc" id="L356">        databaseConsolidator.consolidate();</span>
+<span class="fc" id="L357">        databaseConsolidator.consolidate();</span>
 
         // load the data into memory
-<span class="fc" id="L359">        walkAndLoad(dbDirectory);</span>
+<span class="fc" id="L360">        walkAndLoad(dbDirectory);</span>
 
-<span class="fc bfc" id="L361" title="All 2 branches covered.">        if (data.isEmpty()) {</span>
-<span class="fc" id="L362">            this.index = new AtomicLong(1);</span>
+<span class="fc bfc" id="L362" title="All 2 branches covered.">        if (data.isEmpty()) {</span>
+<span class="fc" id="L363">            this.index = new AtomicLong(1);</span>
         } else {
-<span class="fc" id="L364">            var initialIndex = Collections.max(data.keySet()) + 1L;</span>
-<span class="fc" id="L365">            this.index = new AtomicLong(initialIndex);</span>
+<span class="fc" id="L365">            var initialIndex = Collections.max(data.keySet()) + 1L;</span>
+<span class="fc" id="L366">            this.index = new AtomicLong(initialIndex);</span>
         }
-<span class="fc" id="L367">    }</span>
+<span class="fc" id="L368">    }</span>
 
     /**
      * Loops through each line of data in the consolidated data files,
      * converting each to its strongly-typed form and adding to the database
      */
     void walkAndLoad(Path dbDirectory) {
-<span class="fc" id="L374">        List&lt;String&gt; consolidatedFiles = new ArrayList&lt;&gt;(</span>
-<span class="fc" id="L375">                Arrays.stream(Objects.requireNonNull(</span>
-<span class="fc" id="L376">                        dbDirectory.resolve(&quot;consolidated_data&quot;).toFile().list()))</span>
-<span class="fc bfc" id="L377" title="All 2 branches covered.">                        .filter(x -&gt; !x.contains(&quot;checksum&quot;))</span>
-<span class="fc" id="L378">                        .toList());</span>
+<span class="fc" id="L375">        List&lt;String&gt; consolidatedFiles = new ArrayList&lt;&gt;(</span>
+<span class="fc" id="L376">                Arrays.stream(Objects.requireNonNull(</span>
+<span class="fc" id="L377">                        dbDirectory.resolve(&quot;consolidated_data&quot;).toFile().list()))</span>
+<span class="fc bfc" id="L378" title="All 2 branches covered.">                        .filter(x -&gt; !x.contains(&quot;checksum&quot;))</span>
+<span class="fc" id="L379">                        .toList());</span>
 
         // if there aren't any files, bail out
-<span class="fc bfc" id="L381" title="All 2 branches covered.">        if (consolidatedFiles.isEmpty()) return;</span>
+<span class="fc bfc" id="L382" title="All 2 branches covered.">        if (consolidatedFiles.isEmpty()) return;</span>
 
         // sort
-<span class="fc" id="L384">        consolidatedFiles.sort(Comparator.comparingLong(DbEngine2::parseConsolidatedFileName));</span>
+<span class="fc" id="L385">        consolidatedFiles.sort(Comparator.comparingLong(DbEngine2::parseConsolidatedFileName));</span>
 
-<span class="fc bfc" id="L386" title="All 2 branches covered.">        for (String fileName : consolidatedFiles) {</span>
-<span class="fc" id="L387">            logger.logDebug(() -&gt; &quot;Processing database file: &quot; + fileName);</span>
-<span class="fc" id="L388">            Path consolidatedDataFile = dbDirectory.resolve(&quot;consolidated_data&quot;).resolve(fileName);</span>
-<span class="fc" id="L389">            Path checksumFilename = consolidatedDataFile.resolveSibling(consolidatedDataFile.getFileName() + &quot;.checksum&quot;);</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">        for (String fileName : consolidatedFiles) {</span>
+<span class="fc" id="L388">            logger.logDebug(() -&gt; &quot;Processing database file: &quot; + fileName);</span>
+<span class="fc" id="L389">            Path consolidatedDataFile = dbDirectory.resolve(&quot;consolidated_data&quot;).resolve(fileName);</span>
+<span class="fc" id="L390">            Path checksumFilename = consolidatedDataFile.resolveSibling(consolidatedDataFile.getFileName() + &quot;.checksum&quot;);</span>
 
 
             // By using a lazy stream, we are able to read each item from the file into
             // memory without needing to read the whole file contents into memory at once,
             // thus avoiding requiring a great amount of memory
             // build a hash for this data
-<span class="fc" id="L396">            MessageDigest messageDigestSha256 = getMessageDigest(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L397">            MessageDigest messageDigestSha256 = getMessageDigest(&quot;SHA-256&quot;);</span>
 
-<span class="fc" id="L398">            try(Stream&lt;String&gt; fileStream = fileUtils.lines(consolidatedDataFile, StandardCharsets.US_ASCII)) {</span>
+<span class="fc" id="L399">            try(Stream&lt;String&gt; fileStream = fileUtils.lines(consolidatedDataFile, StandardCharsets.US_ASCII)) {</span>
 
-<span class="fc" id="L400">                fileStream.forEach(line -&gt; {</span>
-<span class="fc" id="L401">                    messageDigestSha256.update(line.getBytes(StandardCharsets.US_ASCII));</span>
-<span class="fc" id="L402">                    readAndDeserialize(line, fileName);</span>
-<span class="fc" id="L403">                });</span>
+<span class="fc" id="L401">                fileStream.forEach(line -&gt; {</span>
+<span class="fc" id="L402">                    messageDigestSha256.update(line.getBytes(StandardCharsets.US_ASCII));</span>
+<span class="fc" id="L403">                    readAndDeserialize(line, fileName);</span>
+<span class="fc" id="L404">                });</span>
 
                 // check against the checksum for what we read, if applicable
-<span class="fc bfc" id="L406" title="All 2 branches covered.">                if (fileUtils.exists(checksumFilename)) {</span>
-<span class="fc" id="L407">                    String checksum = fileUtils.readString(checksumFilename);</span>
-<span class="fc" id="L408">                    byte[] hashBytes = messageDigestSha256.digest();</span>
-<span class="fc" id="L409">                    String hashString = CryptoUtils.bytesToHex(hashBytes);</span>
-<span class="fc bfc" id="L410" title="All 2 branches covered.">                    if (!hashString.equals(checksum)) {</span>
-<span class="fc" id="L411">                        String errorMessage = generateChecksumErrorMessage(consolidatedDataFile);</span>
-<span class="fc" id="L412">                        throw new DbChecksumException(errorMessage);</span>
+<span class="fc bfc" id="L407" title="All 2 branches covered.">                if (fileUtils.exists(checksumFilename)) {</span>
+<span class="fc" id="L408">                    String checksum = fileUtils.readString(checksumFilename);</span>
+<span class="fc" id="L409">                    byte[] hashBytes = messageDigestSha256.digest();</span>
+<span class="fc" id="L410">                    String hashString = CryptoUtils.bytesToHex(hashBytes);</span>
+<span class="fc bfc" id="L411" title="All 2 branches covered.">                    if (!hashString.equals(checksum)) {</span>
+<span class="fc" id="L412">                        String errorMessage = generateChecksumErrorMessage(consolidatedDataFile);</span>
+<span class="fc" id="L413">                        throw new DbChecksumException(errorMessage);</span>
                     }
                 }
 
-<span class="fc" id="L416">            } catch (Exception e) {</span>
-<span class="fc" id="L417">                throw new DbException(e);</span>
-<span class="fc" id="L418">            }</span>
-<span class="fc" id="L419">        }</span>
-<span class="fc" id="L420">    }</span>
+<span class="fc" id="L417">            } catch (Exception e) {</span>
+<span class="fc" id="L418">                throw new DbException(e);</span>
+<span class="fc" id="L419">            }</span>
+<span class="fc" id="L420">        }</span>
+<span class="fc" id="L421">    }</span>
 
     /**
      * Given a file like 1_to_1000 or 1001_to_2000, extract out the
      * beginning index (i.e. 1, or 1001).
      */
     static long parseConsolidatedFileName(String file) {
-<span class="fc" id="L427">        int index = file.indexOf(&quot;_to_&quot;);</span>
-<span class="fc bfc" id="L428" title="All 2 branches covered.">        if (index == -1) {</span>
-<span class="fc" id="L429">            throw new DbException(&quot;Consolidated filename was invalid: &quot; + file);</span>
+<span class="fc" id="L428">        int index = file.indexOf(&quot;_to_&quot;);</span>
+<span class="fc bfc" id="L429" title="All 2 branches covered.">        if (index == -1) {</span>
+<span class="fc" id="L430">            throw new DbException(&quot;Consolidated filename was invalid: &quot; + file);</span>
         }
-<span class="fc" id="L431">        return Long.parseLong(file, 0, index, 10);</span>
+<span class="fc" id="L432">        return Long.parseLong(file, 0, index, 10);</span>
     }
 
     /**
@@ -438,18 +439,18 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
     void readAndDeserialize(String lineOfData, String fileName) {
         try {
             @SuppressWarnings(&quot;unchecked&quot;)
-<span class="fc" id="L441">            T deserializedData = (T) emptyInstance.deserialize(lineOfData);</span>
-<span class="fc bfc" id="L442" title="All 2 branches covered.">            mustBeTrue(deserializedData != null, &quot;deserialization of &quot; + emptyInstance +</span>
+<span class="fc" id="L442">            T deserializedData = (T) emptyInstance.deserialize(lineOfData);</span>
+<span class="fc bfc" id="L443" title="All 2 branches covered.">            mustBeTrue(deserializedData != null, &quot;deserialization of &quot; + emptyInstance +</span>
                     &quot; resulted in a null value. Was the serialization method implemented properly?&quot;);
 
             // put the data into the in-memory data structure
-<span class="fc" id="L446">            data.put(deserializedData.getIndex(), deserializedData);</span>
-<span class="fc" id="L447">            addToIndexes(deserializedData);</span>
+<span class="fc" id="L447">            data.put(deserializedData.getIndex(), deserializedData);</span>
+<span class="fc" id="L448">            addToIndexes(deserializedData);</span>
 
-<span class="fc" id="L449">        } catch (Exception e) {</span>
-<span class="fc" id="L450">            throw new DbException(&quot;Failed to deserialize &quot; + lineOfData + &quot; with data (\&quot;&quot; + fileName + &quot;\&quot;). Caused by: &quot; + e);</span>
-<span class="fc" id="L451">        }</span>
-<span class="fc" id="L452">    }</span>
+<span class="fc" id="L450">        } catch (Exception e) {</span>
+<span class="fc" id="L451">            throw new DbException(&quot;Failed to deserialize &quot; + lineOfData + &quot; in file named \&quot;&quot; + fileName + &quot;\&quot;. Caused by: &quot; + e);</span>
+<span class="fc" id="L452">        }</span>
+<span class="fc" id="L453">    }</span>
 
 
     /**
@@ -461,28 +462,28 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      */
     @Override
     public DbEngine2&lt;T&gt; loadData() {
-<span class="fc" id="L464">        loadDataLock.lock(); // block threads here if multiple are trying to get in - only one gets in at a time</span>
+<span class="fc" id="L465">        loadDataLock.lock(); // block threads here if multiple are trying to get in - only one gets in at a time</span>
         try {
-<span class="fc bfc" id="L466" title="All 2 branches covered.">            if (!hasLoadedData) {</span>
+<span class="fc bfc" id="L467" title="All 2 branches covered.">            if (!hasLoadedData) {</span>
                 // the following statements get the database's state initialized,
                 // so in the edge case that the data load fails, then when it is
                 // tried again, the containers will be clean and ready.
 
                 // Initialize the database to an empty map
-<span class="fc" id="L472">                this.data = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="fc" id="L473">                this.data = new ConcurrentHashMap&lt;&gt;();</span>
 
                 // Initialize each of the registered indexes to a new empty map
-<span class="fc" id="L475">                registeredIndexes.replaceAll((key, value) -&gt; new HashMap&lt;&gt;());</span>
+<span class="fc" id="L476">                registeredIndexes.replaceAll((key, value) -&gt; new HashMap&lt;&gt;());</span>
 
                 // now actually load the data from disk
-<span class="fc" id="L478">                loadDataFromDisk();</span>
+<span class="fc" id="L479">                loadDataFromDisk();</span>
             }
-<span class="fc" id="L480">            hasLoadedData = true;</span>
-<span class="fc" id="L481">            return this;</span>
-<span class="fc" id="L482">        } catch (Exception ex) {</span>
-<span class="fc" id="L483">            throw new DbException(&quot;Failed to load data from disk for database with path &quot; + this.dbDirectory, ex);</span>
+<span class="fc" id="L481">            hasLoadedData = true;</span>
+<span class="fc" id="L482">            return this;</span>
+<span class="fc" id="L483">        } catch (Exception ex) {</span>
+<span class="fc" id="L484">            throw new DbException(&quot;Failed to load data from disk for database with path &quot; + this.dbDirectory, ex);</span>
         } finally {
-<span class="fc" id="L485">            loadDataLock.unlock();</span>
+<span class="fc" id="L486">            loadDataLock.unlock();</span>
         }
     }
 
@@ -501,27 +502,28 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
     @Override
     public Collection&lt;T&gt; values() {
         // load data if needed
-<span class="fc bfc" id="L504" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
+<span class="fc bfc" id="L505" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
 
-<span class="fc" id="L506">        return Collections.unmodifiableCollection(data.values());</span>
+<span class="fc" id="L507">        return Collections.unmodifiableCollection(data.values());</span>
     }
 
     @Override
     public DbEngine2&lt;T&gt; registerIndex(String indexName, Function&lt;T, String&gt; keyObtainingFunction) {
-<span class="fc bfc" id="L511" title="All 2 branches covered.">        if (hasLoadedData) {</span>
-<span class="fc" id="L512">            throw new DbException(&quot;This method must be run before the database loads data from disk.  Typically, &quot; +</span>
+<span class="fc bfc" id="L512" title="All 2 branches covered.">        if (hasLoadedData) {</span>
+<span class="fc" id="L513">            throw new DbException(&quot;This method must be run before the database loads data from disk.  Typically, &quot; +</span>
                     &quot;it should be run immediately after the database is created.  See this method's documentation&quot;);
         }
-<span class="fc" id="L515">        super.registerIndex(indexName, keyObtainingFunction);</span>
-<span class="fc" id="L516">        return this;</span>
+<span class="fc" id="L516">        logger.logDebug(() -&gt; &quot;Adding an index (\&quot;&quot;+indexName+&quot;\&quot;) to &quot; + this);</span>
+<span class="fc" id="L517">        super.registerIndex(indexName, keyObtainingFunction);</span>
+<span class="fc" id="L518">        return this;</span>
     }
 
 
     @Override
     public Collection&lt;T&gt; getIndexedData(String indexName, String key) {
         // load data if needed
-<span class="fc bfc" id="L523" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
-<span class="fc" id="L524">        return super.getIndexedData(indexName, key);</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">        if (!hasLoadedData) loadData();</span>
+<span class="fc" id="L526">        return super.getIndexedData(indexName, key);</span>
     }
 
     /**
@@ -531,9 +533,11 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      */
     @Override
     public void stop() throws IOException {
-<span class="fc" id="L534">        context.removeFromPaths(this.dbDirectory);</span>
-<span class="fc" id="L535">        this.databaseAppender.flush();</span>
-<span class="fc" id="L536">    }</span>
+<span class="fc" id="L536">        logger.logDebug(() -&gt; &quot;Stopping this database: &quot; + this);</span>
+<span class="fc" id="L537">        context.removeFromPaths(this.dbDirectory);</span>
+<span class="fc" id="L538">        this.databaseAppender.flush();</span>
+<span class="fc" id="L539">        logger.logDebug(() -&gt; &quot;Database stopped: &quot; + this);</span>
+<span class="fc" id="L540">    }</span>
 
     /**
      * No real difference to {@link #stop()} but here
@@ -541,7 +545,12 @@ public final class DbEngine2&lt;T extends DbData&lt;?&gt;&gt; extends AbstractDb
      */
     @Override
     public void stop(int count, long sleepTime) throws IOException {
-<span class="fc" id="L544">        this.stop();</span>
-<span class="fc" id="L545">    }</span>
+<span class="fc" id="L548">        this.stop();</span>
+<span class="fc" id="L549">    }</span>
+
+    @Override
+    public String toString() {
+<span class="fc" id="L553">        return &quot;DbEngine2. type=&quot;+this.emptyInstance.getClass().getSimpleName()+&quot;, dbDirectory=&quot; + normalizeDirectoryPath(dbDirectory);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -65,7 +65,7 @@
 <a class="jxr_linenumber" name="L57" href="#L57">57</a>  <em class="jxr_comment">                this only gets called when we are trying to shut everything</em>
 <a class="jxr_linenumber" name="L58" href="#L58">58</a>  <em class="jxr_comment">                down cleanly</em>
 <a class="jxr_linenumber" name="L59" href="#L59">59</a>  <em class="jxr_comment">                 */</em>
-<a class="jxr_linenumber" name="L60" href="#L60">60</a>                  Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"%s LoggingActionQueue for %s is stopped.%n"</span>, TimeUtils.getTimestampIsoInstant(), name), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
+<a class="jxr_linenumber" name="L60" href="#L60">60</a>                  Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"LoggingActionQueue for %s is stopped"</span>, name), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
 <a class="jxr_linenumber" name="L61" href="#L61">61</a>                  Thread.currentThread().interrupt();
 <a class="jxr_linenumber" name="L62" href="#L62">62</a>              }
 <a class="jxr_linenumber" name="L63" href="#L63">63</a>          };
@@ -105,15 +105,15 @@
 <a class="jxr_linenumber" name="L97" href="#L97">97</a>  <em class="jxr_javadoccomment">     */</em>
 <a class="jxr_linenumber" name="L98" href="#L98">98</a>      @Override
 <a class="jxr_linenumber" name="L99" href="#L99">99</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">void</strong> stop(<strong class="jxr_keyword">int</strong> count, <strong class="jxr_keyword">long</strong> sleepTime) {
-<a class="jxr_linenumber" name="L100" href="#L100">100</a>         Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"%s Stopping queue %s%n"</span>, TimeUtils.getTimestampIsoInstant(), <strong class="jxr_keyword">this</strong>), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
+<a class="jxr_linenumber" name="L100" href="#L100">100</a>         Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"Stopping queue %s"</span>, <strong class="jxr_keyword">this</strong>), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
 <a class="jxr_linenumber" name="L101" href="#L101">101</a>         stop = <strong class="jxr_keyword">true</strong>;
 <a class="jxr_linenumber" name="L102" href="#L102">102</a>         <strong class="jxr_keyword">for</strong> (<strong class="jxr_keyword">int</strong> i = 0; i &lt; count; i++) {
 <a class="jxr_linenumber" name="L103" href="#L103">103</a>             <strong class="jxr_keyword">if</strong> (queue.isEmpty()) <strong class="jxr_keyword">return</strong>;
-<a class="jxr_linenumber" name="L104" href="#L104">104</a>             Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"%s Queue not yet empty, has %d elements. waiting...%n"</span>, TimeUtils.getTimestampIsoInstant(), queue.size()), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
+<a class="jxr_linenumber" name="L104" href="#L104">104</a>             Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"Queue not yet empty, has %d elements. waiting..."</span>, queue.size()), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
 <a class="jxr_linenumber" name="L105" href="#L105">105</a>             MyThread.sleep(sleepTime);
 <a class="jxr_linenumber" name="L106" href="#L106">106</a>         }
 <a class="jxr_linenumber" name="L107" href="#L107">107</a>         isStoppedStatus = <strong class="jxr_keyword">true</strong>;
-<a class="jxr_linenumber" name="L108" href="#L108">108</a>         Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"%s Queue %s has %d elements left but we're done waiting.  Queue toString: %s"</span>,TimeUtils.getTimestampIsoInstant(), <strong class="jxr_keyword">this</strong>, queue.size(), queue), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
+<a class="jxr_linenumber" name="L108" href="#L108">108</a>         Logger.logHelper(() -&gt; String.format(<span class="jxr_string">"Queue %s has %d elements left but we're done waiting.  Queue toString: %s"</span>,<strong class="jxr_keyword">this</strong>, queue.size(), queue), LoggingLevel.DEBUG, enabledLogLevels, <strong class="jxr_keyword">this</strong>);
 <a class="jxr_linenumber" name="L109" href="#L109">109</a>     }
 <a class="jxr_linenumber" name="L110" href="#L110">110</a> 
 <a class="jxr_linenumber" name="L111" href="#L111">111</a>     <em class="jxr_javadoccomment">/**</em>

@@ -57,7 +57,7 @@ final class LoggingActionQueue implements AbstractActionQueue {
                 this only gets called when we are trying to shut everything
                 down cleanly
                  */
-<span class="fc" id="L60">                Logger.logHelper(() -&gt; String.format(&quot;%s LoggingActionQueue for %s is stopped.%n&quot;, TimeUtils.getTimestampIsoInstant(), name), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
+<span class="fc" id="L60">                Logger.logHelper(() -&gt; String.format(&quot;LoggingActionQueue for %s is stopped&quot;, name), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
 <span class="fc" id="L61">                Thread.currentThread().interrupt();</span>
             }
 <span class="fc" id="L63">        };</span>
@@ -97,15 +97,15 @@ final class LoggingActionQueue implements AbstractActionQueue {
      */
     @Override
     public void stop(int count, long sleepTime) {
-<span class="fc" id="L100">        Logger.logHelper(() -&gt; String.format(&quot;%s Stopping queue %s%n&quot;, TimeUtils.getTimestampIsoInstant(), this), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
+<span class="fc" id="L100">        Logger.logHelper(() -&gt; String.format(&quot;Stopping queue %s&quot;, this), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
 <span class="fc" id="L101">        stop = true;</span>
 <span class="fc bfc" id="L102" title="All 2 branches covered.">        for (int i = 0; i &lt; count; i++) {</span>
 <span class="fc bfc" id="L103" title="All 2 branches covered.">            if (queue.isEmpty()) return;</span>
-<span class="fc" id="L104">            Logger.logHelper(() -&gt; String.format(&quot;%s Queue not yet empty, has %d elements. waiting...%n&quot;, TimeUtils.getTimestampIsoInstant(), queue.size()), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
+<span class="fc" id="L104">            Logger.logHelper(() -&gt; String.format(&quot;Queue not yet empty, has %d elements. waiting...&quot;, queue.size()), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
 <span class="fc" id="L105">            MyThread.sleep(sleepTime);</span>
         }
 <span class="fc" id="L107">        isStoppedStatus = true;</span>
-<span class="fc" id="L108">        Logger.logHelper(() -&gt; String.format(&quot;%s Queue %s has %d elements left but we're done waiting.  Queue toString: %s&quot;,TimeUtils.getTimestampIsoInstant(), this, queue.size(), queue), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
+<span class="fc" id="L108">        Logger.logHelper(() -&gt; String.format(&quot;Queue %s has %d elements left but we're done waiting.  Queue toString: %s&quot;,this, queue.size(), queue), LoggingLevel.DEBUG, enabledLogLevels, this);</span>
 <span class="fc" id="L109">    }</span>
 
     /**

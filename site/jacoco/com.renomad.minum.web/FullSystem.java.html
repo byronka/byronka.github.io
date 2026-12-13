@@ -232,24 +232,27 @@ public final class FullSystem {
         }
 
 <span class="fc bfc" id="L234" title="All 2 branches covered.">        if (server != null) {</span>
-<span class="fc" id="L235">            logger.logDebug(() -&gt; &quot; Stopping the server: &quot; + server);</span>
+<span class="fc" id="L235">            logger.logDebug(() -&gt; &quot;Stopping the server: &quot; + server);</span>
 <span class="fc" id="L236">            server.close();</span>
         }
 
 <span class="fc bfc" id="L239" title="All 2 branches covered.">        if (sslServer != null) {</span>
-<span class="fc" id="L240">            logger.logDebug(() -&gt; &quot; Stopping the SSL server: &quot; + server);</span>
+<span class="fc" id="L240">            logger.logDebug(() -&gt; &quot;Stopping the SSL server: &quot; + server);</span>
 <span class="fc" id="L241">            sslServer.close();</span>
         }
 
-<span class="fc" id="L244">        logger.logDebug(() -&gt; &quot;Killing all the action queues: &quot; + context.getActionQueueState().aqQueueAsString());</span>
-<span class="fc" id="L245">        new ActionQueueKiller(context).killAllQueues();</span>
+<span class="fc" id="L244">        logger.logDebug(() -&gt; &quot;Deleting SYSTEM_RUNNING file, indicating Minum is no longer running&quot;);</span>
+<span class="fc" id="L245">        fileUtils.deleteIfExists(Path.of(&quot;SYSTEM_RUNNING&quot;));</span>
 
-<span class="fc" id="L247">        logger.logDebug(() -&gt; &quot;Deleting SYSTEM_RUNNING file, indicating Minum is no longer running&quot;);</span>
-<span class="fc" id="L248">        fileUtils.deleteIfExists(Path.of(&quot;SYSTEM_RUNNING&quot;));</span>
+        // wait a moment for log messages to complete.  Logging depends on the queues.
+<span class="fc" id="L248">        MyThread.sleep(200);</span>
+<span class="fc" id="L249">        logger.logDebug(() -&gt; &quot;Killing all the action queues: &quot; + context.getActionQueueState().aqQueueAsString());</span>
+<span class="fc" id="L250">        new ActionQueueKiller(context).killAllQueues();</span>
 
-<span class="fc" id="L250">        logger.logDebug(() -&gt; String.format(</span>
-<span class="fc" id="L251">                &quot;%s %s says: Goodbye world!%n&quot;, TimeUtils.getTimestampIsoInstant(), fullSystemName));</span>
-<span class="fc" id="L252">    }</span>
+<span class="fc" id="L252">        MyThread.sleep(200);</span>
+
+<span class="fc" id="L254">        System.out.println(TimeUtils.getTimestampIsoInstant() +&quot; Minum (&quot;+fullSystemName+&quot;) has shut down&quot;);</span>
+<span class="fc" id="L255">    }</span>
 
     /**
      * A blocking call for our multi-threaded application.
@@ -284,24 +287,24 @@ public final class FullSystem {
      * &lt;/p&gt;
      */
     public void block() {
-<span class="fc" id="L287">        blockCore(this.server, this.sslServer, this.logger);</span>
-<span class="fc" id="L288">    }</span>
+<span class="fc" id="L290">        blockCore(this.server, this.sslServer, this.logger);</span>
+<span class="fc" id="L291">    }</span>
 
     static void blockCore(IServer server, IServer sslServer, ILogger logger) {
         try {
-<span class="fc bfc" id="L292" title="All 2 branches covered.">            if (server != null) {</span>
-<span class="fc" id="L293">                logger.logTrace(() -&gt; &quot;%s thread has properly finished startup, now waiting on the result of %s&quot;.formatted(Thread.currentThread(), server));</span>
-<span class="fc" id="L294">                server.getCentralLoopFuture().get();</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">            if (server != null) {</span>
+<span class="fc" id="L296">                logger.logTrace(() -&gt; &quot;%s thread has properly finished startup, now waiting on the result of %s&quot;.formatted(Thread.currentThread(), server));</span>
+<span class="fc" id="L297">                server.getCentralLoopFuture().get();</span>
             }
-<span class="fc bfc" id="L296" title="All 2 branches covered.">            if (sslServer != null) {</span>
-<span class="fc" id="L297">                logger.logTrace(() -&gt; &quot;%s thread has properly finished startup, now waiting on the result of %s&quot;.formatted(Thread.currentThread(), sslServer));</span>
-<span class="fc" id="L298">                sslServer.getCentralLoopFuture().get();</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">            if (sslServer != null) {</span>
+<span class="fc" id="L300">                logger.logTrace(() -&gt; &quot;%s thread has properly finished startup, now waiting on the result of %s&quot;.formatted(Thread.currentThread(), sslServer));</span>
+<span class="fc" id="L301">                sslServer.getCentralLoopFuture().get();</span>
             }
-<span class="fc" id="L300">        } catch (InterruptedException | ExecutionException | CancellationException ex) {</span>
-<span class="fc" id="L301">            Thread.currentThread().interrupt();</span>
-<span class="fc" id="L302">            throw new WebServerException(ex);</span>
-<span class="fc" id="L303">        }</span>
-<span class="fc" id="L304">    }</span>
+<span class="fc" id="L303">        } catch (InterruptedException | ExecutionException | CancellationException ex) {</span>
+<span class="fc" id="L304">            Thread.currentThread().interrupt();</span>
+<span class="fc" id="L305">            throw new WebServerException(ex);</span>
+<span class="fc" id="L306">        }</span>
+<span class="fc" id="L307">    }</span>
 
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
